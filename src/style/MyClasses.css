@@ -1,0 +1,182 @@
+/* Container */
+.classes-container {
+  padding: 20px;
+  background: #f5f7fb;
+  min-height: 100vh;
+}
+
+/* Header */
+.classes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.classes-header h3 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Buttons */
+.create-btn {
+  background: #4f46e5;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.create-btn:hover {
+  background: #4338ca;
+}
+
+/* Base Style */
+.save-btn {
+  position: relative;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #fff;
+  background: #111827;
+  overflow: hidden;
+  transition: all 0.4s ease;
+  z-index: 1;
+}
+
+/* Animated Gradient Border */
+.save-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  padding: 2px;
+  background: linear-gradient(135deg, #222dc5, #0ea5e9, #6366f1);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, 
+                linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+
+/* Glow effect */
+.save-btn::after {
+  content: "";
+  position: absolute;
+  width: 120%;
+  height: 120%;
+  background: radial-gradient(circle, rgba(34,197,94,0.4) 0%, transparent 70%);
+  top: -10%;
+  left: -10%;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: -1;
+}
+
+/* Hover */
+.save-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  letter-spacing: 1px;
+}
+
+.save-btn:hover::after {
+  opacity: 1;
+}
+
+/* Click */
+.save-btn:active {
+  transform: scale(0.95);
+}
+
+/* Form */
+.create-class-form {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.create-class-form input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+
+.create-class-form input:focus {
+  outline: none;
+  border-color: #4f46e5;
+}
+
+/* Class List Grid */
+.class-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+/* Card */
+.class-card {
+  background: #fff;
+  padding: 18px;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  transition: 0.3s;
+}
+
+.class-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Top Section */
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-top h4 {
+  margin: 0;
+  font-size: 18px;
+  color: #222;
+}
+
+/* Class Code Badge */
+.code-badge {
+  background: #e0e7ff;
+  color: #3730a3;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+/* Subject */
+.subject {
+  margin: 12px 0;
+  color: #555;
+}
+
+/* View Button */
+.view-btn {
+  width: 100%;
+  background: #0ea5e9;
+  color: #fff;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.view-btn:hover {
+  background: #0284c7;
+}

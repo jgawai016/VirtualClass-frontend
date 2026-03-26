@@ -1,0 +1,77 @@
+.frontpage{
+    height: 75vh;
+    margin: 5px;
+    border-radius: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+
+    background-image: url('../Images/FrontPage.jpg'); /* your image path */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    position: relative;
+    color: white;
+}
+
+.frontpage::before{
+    content: "";
+    position: absolute;
+    border-radius: 30px;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.55);
+}
+
+.frontpage-content{
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+}
+
+.frontpage-content h3{
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.frontpage-content p{
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+.enroll-btn{
+    padding: 12px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 30px;
+    background: #ff9800;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.enroll-btn:hover{
+    background: #e68900;
+    transform: scale(1.05);
+}
+
+.fade-in{
+    animation: fadeInAnimation 1.2s ease-in-out;
+}
+
+@keyframes fadeInAnimation{
+    from{
+        opacity:0;
+        transform: translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform: translateY(0);
+    }
+}

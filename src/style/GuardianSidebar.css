@@ -1,0 +1,49 @@
+/* Sidebar base style */
+.sidebar {
+  width: 250px;
+  background: #1f2937;
+  color: #fff;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  transition: width 0.3s ease, transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  margin-top: 81px;
+}
+
+/* Collapsed */
+.sidebar.collapsed {
+  width: 70px;
+}
+
+/* Main content should account for sidebar width */
+.guardian-dashboard-main {
+  flex: 1;
+  padding: 30px;
+  margin-left: 250px; /* leave space for sidebar */
+  transition: margin-left 0.3s ease;
+}
+
+/* When sidebar collapsed */
+.sidebar.collapsed ~ .guardian-dashboard-main {
+  margin-left: 70px;
+}
+
+/* Mobile view: sidebar overlays */
+@media screen and (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.collapsed {
+    transform: translateX(0);
+    width: 250px;
+  }
+
+  .guardian-dashboard-main {
+    margin-left: 0; /* full width on mobile */
+  }
+}

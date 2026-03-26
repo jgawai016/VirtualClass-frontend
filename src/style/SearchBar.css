@@ -1,0 +1,20 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 25px;
+}
+
+/* Search Container */
+.navbar-search {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+/* Responsive Fix */
+@media (max-width: 768px) {
+  .navbar-search {
+    display: none;
+  }
+}

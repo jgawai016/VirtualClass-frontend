@@ -1,0 +1,85 @@
+.live-container{
+  padding:20px;
+  background:#f4f6f9;
+  height:100vh;
+}
+
+.live-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+.leave-btn{
+  background:#e74c3c;
+  color:white;
+  border:none;
+  padding:10px 15px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.live-main{
+  display:flex;
+  gap:20px;
+}
+
+/* VIDEO */
+
+.video-section{
+  flex:3;
+}
+
+.live-video{
+  width:100%;
+  height:520px;
+  background:black;
+  border-radius:10px;
+}
+
+/* SIDE PANEL */
+
+.side-panel{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+.class-info{
+  background:white;
+  padding:15px;
+  border-radius:8px;
+}
+
+.chat-box{
+  background:white;
+  padding:15px;
+  border-radius:8px;
+  display:flex;
+  flex-direction:column;
+  height:350px;
+}
+
+.chat-messages{
+  flex:1;
+  overflow-y:auto;
+}
+
+.chat-input{
+  display:flex;
+  gap:5px;
+}
+
+.chat-input input{
+  flex:1;
+  padding:8px;
+}
+
+.chat-input button{
+  background:#3498db;
+  color:white;
+  border:none;
+  padding:8px 12px;
+}

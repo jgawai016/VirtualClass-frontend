@@ -1,0 +1,102 @@
+.student-dashboard-container{
+  display:flex;
+  min-height:100vh;
+  background:#f4f6fb;
+}
+
+/* MAIN AREA */
+
+.student-dashboard-main{
+  flex:1;
+  padding:25px;
+  transition:0.3s;
+}
+
+/* HEADER */
+
+.dashboard-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:white;
+  padding:18px 25px;
+  border-radius:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.05);
+  margin-bottom:20px;
+}
+
+/* LEFT */
+
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.student-avatar{
+  width:45px;
+  height:45px;
+  border-radius:50%;
+  background:#4f46e5;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:18px;
+}
+
+.welcome-text h2{
+  margin:0;
+  font-size:20px;
+}
+
+.welcome-text p{
+  font-size:13px;
+  color:#777;
+}
+
+/* RIGHT */
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.session-timer{
+  background:#eef2ff;
+  padding:6px 12px;
+  border-radius:8px;
+  font-size:14px;
+  color:#4f46e5;
+}
+
+.logout-btn{
+  border:none;
+  padding:8px 14px;
+  background:#ef4444;
+  color:white;
+  border-radius:8px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.logout-btn:hover{
+  background:#dc2626;
+}
+
+/* PROFILE CARD */
+
+.student-profile-card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.05);
+  margin-bottom:25px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:10px;
+}

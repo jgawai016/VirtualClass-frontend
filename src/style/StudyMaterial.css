@@ -1,0 +1,215 @@
+/* Container */
+.study-container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 30px;
+  font-family: "Segoe UI", sans-serif;
+  background: linear-gradient(180deg, #f8f9fb, #ffffff);
+  min-height: 100vh;
+  color: #333;
+}
+
+/* Heading */
+.study-heading {
+  font-size: 28px;
+  font-weight: 700;
+  color: #6a3dbf; /* Deep Purple */
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+/* Upload Form */
+.upload-form {
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 40px;
+  transition: 0.3s;
+}
+
+.upload-form:hover {
+  transform: translateY(-3px);
+}
+
+.upload-form .form-group {
+  margin-bottom: 15px;
+}
+
+.upload-form label {
+  font-weight: 600;
+  color: #444;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.upload-form input[type="text"],
+.upload-form input[type="file"],
+.upload-form textarea,
+.upload-form select,
+.upload-form input[type="date"],
+.upload-form input[type="time"] {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+.upload-form input:focus,
+.upload-form textarea:focus,
+.upload-form select:focus {
+  border-color: #6a3dbf;
+  box-shadow: 0 0 8px rgba(106, 61, 191, 0.2);
+}
+
+.upload-form textarea {
+  resize: none;
+  height: 70px;
+}
+
+.upload-form .form-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.upload-form .upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #6a3dbf; /* Purple */
+  color: #fff;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.upload-form .upload-btn:hover {
+  background: #4b2492; /* Darker Purple */
+  transform: scale(1.03);
+}
+
+/* Select styling */
+.custom-select select {
+  appearance: none;
+  background: #f0f2f8 url("data:image/svg+xml;charset=US-ASCII,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='2' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E") no-repeat right 12px center;
+  background-size: 12px 8px;
+  padding-right: 30px;
+  cursor: pointer;
+}
+
+/* Materials Grid */
+.materials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+/* Material Card */
+.material-card {
+  background: linear-gradient(145deg, #f3e8ff, #e0d4ff);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.1);
+  transition: 0.4s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.material-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.15);
+}
+
+/* File Icon */
+.file-icon {
+  font-size: 40px;
+  color: #6a3dbf;
+  margin-bottom: 12px;
+  transition: 0.3s;
+}
+
+.material-card:hover .file-icon {
+  transform: scale(1.2);
+}
+
+/* Material Info */
+.material-card h4 {
+  margin: 0 0 6px 0;
+  color: #2d2d2d;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.material-card p {
+  font-size: 13px;
+  color: #555;
+  margin: 0 0 8px 0;
+}
+
+.file-name {
+  font-size: 12px;
+  color: #777;
+  word-break: break-word;
+}
+
+/* Date & Time */
+.material-time {
+  font-size: 12px;
+  color: #555;
+  margin-bottom: 12px;
+}
+
+/* Buttons */
+.material-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.material-actions a {
+  flex: 1;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.view-btn {
+  background: #9c27b0; /* Bright Purple */
+  color: white;
+}
+
+.view-btn:hover {
+  background: #6a1b9a;
+  transform: scale(1.05);
+}
+
+.download-btn {
+  background: #00bcd4; /* Cyan */
+  color: white;
+}
+
+.download-btn:hover {
+  background: #0097a7;
+  transform: scale(1.05);
+}
+
+/* States */
+.loading-text,
+.empty-text {
+  color: #777;
+  text-align: center;
+  margin-top: 20px;
+}

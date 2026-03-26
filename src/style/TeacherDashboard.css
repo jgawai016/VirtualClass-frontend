@@ -1,0 +1,125 @@
+/* Main Content */
+.teacher-dashboard-main {
+  flex: 1;
+  padding: 30px;
+  transition: margin-left 0.3s ease;
+}
+
+/* Desktop: sidebar open (default) */
+.teacher-dashboard-main.sidebar-open {
+  margin-left: 250px; /* full sidebar width */
+}
+
+/* Desktop: sidebar collapsed */
+.teacher-dashboard-main.sidebar-collapsed {
+  margin-left: 80px; /* collapsed sidebar width */
+}
+
+/* Responsive for small screens */
+@media (max-width: 768px) {
+  .teacher-dashboard-main {
+    margin-left: 0; /* sidebar overlays content on mobile */
+    padding: 20px;
+  }
+}
+/* Cards Grid */
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.dashboard-cards .card {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  color: #1f2937;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s, box-shadow 0.3s;
+  width: 100%;
+}
+
+.dashboard-cards .card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(59, 130, 246, 0.2);
+}
+
+.dashboard-cards .card h4 {
+  margin-bottom: 10px;
+  color: #2563eb;
+}
+
+/* Teacher Profile Card */
+.teacher-profile-card {
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 800px; /* optional max width */
+  margin-bottom: 30px;
+}
+
+/* Header */
+.dashboard-header {
+  display: flex;
+  flex-direction: column; /* stack on mobile */
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.dashboard-header h2 {
+  font-size: 1.8rem;
+  color: #2563eb;
+}
+
+.header-right {
+  display: flex;
+  flex-wrap: wrap; /* wrap buttons/timers */
+  gap: 10px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .teacher-dashboard-main {
+    padding: 20px;
+    margin-left: 200px; /* smaller sidebar */
+  }
+}
+
+@media (max-width: 768px) {
+  .teacher-dashboard-main {
+    margin-left: 0; /* sidebar overlays on mobile */
+    padding: 15px;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dashboard-cards {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+
+  .teacher-profile-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-cards {
+    grid-template-columns: 1fr; /* single column cards */
+  }
+
+  .dashboard-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .teacher-profile-card {
+    padding: 15px;
+  }
+}
