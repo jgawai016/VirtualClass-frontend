@@ -1,29 +1,42 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 
 const SubmitAssignment = ({ assignmentId, studentId }) => {
 
   const [file, setFile] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
 
-    const formData = new FormData();
+    if (!file) {
+      alert("Please select a file");
+      return;
+    }
 
+    const formData = new FormData();
     formData.append("assignmentId", assignmentId);
     formData.append("studentId", studentId);
     formData.append("file", file);
 
     try {
 
-      await axios.post(
-        "http://localhost:8080/api/submissions/submit",
-        formData
-      );
+      setLoading(true); // start loading
+
+      await api.post("/api/submissions/submit", formData);
 
       alert("Assignment Submitted");
 
+      setFile(null); // reset file
+
     } catch (error) {
+
       console.error(error);
+      alert("Submission failed");
+
+    } finally {
+
+      setLoading(false); // stop loading
+
     }
   };
 
@@ -35,8 +48,8 @@ const SubmitAssignment = ({ assignmentId, studentId }) => {
         onChange={(e) => setFile(e.target.files[0])}
       />
 
-      <button onClick={handleSubmit}>
-        Submit Assignment
+      <button disabled={loading} onClick={handleSubmit}>
+        {loading ? "Submitting..." : "Submit Assignment"}
       </button>
 
     </div>

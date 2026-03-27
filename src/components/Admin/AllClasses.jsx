@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import "../../style/AdminClassDetails.css";
 
 const AdminClassDetails = () => {
@@ -15,15 +15,15 @@ const AdminClassDetails = () => {
 
   const fetchClasses = async () => {
     try {
-      const res = await axios.get("http://localhost:8080/api/classes/allclass");
+      const res = await api.get("/api/classes/allclass");
       const classList = res.data;
 
       // Fetch student count for each class
       const withCounts = await Promise.all(
         classList.map(async (cls) => {
           try {
-            const countRes = await axios.get(
-              `http://localhost:8080/api/enrollment/class/${cls.classCode}/students/count`
+            const countRes = await api.get(
+              `/api/enrollment/class/${cls.classCode}/students/count`
             );
             return { ...cls, studentCount: countRes.data };
           } catch (err) {
@@ -43,7 +43,7 @@ const AdminClassDetails = () => {
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this class?")) return;
     try {
-      await axios.delete(`http://localhost:8080/api/classes/deleteClass/${id}`);
+      await api.delete(`/api/classes/deleteClass/${id}`);
       setClasses(classes.filter((c) => c.id !== id));
       alert("Class deleted successfully");
     } catch (err) {
@@ -54,7 +54,7 @@ const AdminClassDetails = () => {
 
   const handleUpdate = async (id) => {
     try {
-      await axios.put(`http://localhost:8080/api/classes/updateClass/${id}`, {
+      await api.put(`/api/classes/updateClass/${id}`, {
         className: updatedName,
         subject: updatedSubject,
       });

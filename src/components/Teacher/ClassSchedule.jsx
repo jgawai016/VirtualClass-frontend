@@ -3,8 +3,7 @@ import axios from "axios";
 import "../../style/ClassSchedule.css";
 
 const Schedule = () => {
-
-  const [scheduleData, setScheduleData] = useState({});
+  const [scheduleData, setScheduleData] = useState([]); // ✅ Initialize as array
   const teacherId = localStorage.getItem("userId");
 
   useEffect(() => {
@@ -25,7 +24,7 @@ const Schedule = () => {
     }
   };
 
-  /* 🔥 GROUP BY DATE (same like your old structure) */
+  // 🔥 Group sessions by date
   const groupByDate = (data) => {
     const grouped = {};
 
@@ -43,7 +42,7 @@ const Schedule = () => {
       grouped[date].session.push({
         sessionId: item.id,
         sessionName: item.subject,
-        StartTime: item.startTime,
+        startTime: item.startTime,
         endTime: item.endTime,
         status: item.status,
         classCode: item.classCode
@@ -57,6 +56,8 @@ const Schedule = () => {
     <div className="container-wrapper">
       <h3>My Schedule</h3>
 
+      {scheduleData.length === 0 && <p>No sessions scheduled.</p>}
+
       {scheduleData.map((schedulemap) => (
         <div key={schedulemap.id} className="day-card">
 
@@ -67,7 +68,7 @@ const Schedule = () => {
 
               <div className="session-info">
                 <p><strong>{smap.sessionName}</strong></p>
-                <p>{smap.StartTime} - {smap.endTime}</p>
+                <p>{smap.startTime} - {smap.endTime}</p>
                 <p>Class: {smap.classCode}</p>
               </div>
 

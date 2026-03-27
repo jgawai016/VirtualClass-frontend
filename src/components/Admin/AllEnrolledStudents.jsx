@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import "../../style/AllEnrolledStudents.css"
 
 const AllEnrolledStudents = () => {
@@ -12,7 +12,7 @@ const AllEnrolledStudents = () => {
 
   const fetchEnrollments = async () => {
     try {
-      const res = await axios.get("http://localhost:8080/api/enrollment/all");
+      const res = await api.get("/api/enrollment/all");
       setEnrollments(res.data);
     } catch (err) {
       setError("Failed to load enrolled students");
@@ -39,7 +39,7 @@ const AllEnrolledStudents = () => {
           <tbody>
             {enrollments.length > 0 ? (
               enrollments.map((e, index) => (
-                <tr key={index}>
+                <tr key={`${e.studentId}-${e.classCode}`}>
                   <td>{e.studentId}</td>
                   <td>{e.studentName}</td>
                   <td>{e.email}</td>

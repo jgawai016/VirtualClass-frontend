@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import { FaDownload } from "react-icons/fa";
 import "../../style/AssignmentList.css";
 
@@ -14,8 +14,8 @@ const AssignmentList = ({ classCode }) => {
     const fetchAssignments = async () => {
       try {
 
-        const res = await axios.get(
-          `http://localhost:8080/api/assignments/class/${classCode}`
+        const res = await api.get(
+          `/api/assignments/class/${classCode}`
         );
 
         setAssignments(res.data);
@@ -56,13 +56,15 @@ const AssignmentList = ({ classCode }) => {
               <tr key={a.id}>
                 <td>{a.title}</td>
                 <td>{a.description}</td>
-                <td className="deadline">{a.deadline}</td>
+                <td className="deadline">
+                  {a.deadline ? new Date(a.deadline).toLocaleString() : "N/A"}
+                </td>
 
               <td>
                 {a.filePath ? (
                   <a
                     className="download-btn"
-                    href={`http://localhost:8080/api/files/download?filePath=${encodeURIComponent(a.filePath)}`}
+                    href={`${api.defaults.baseURL}/api/files/download?filePath=${encodeURIComponent(a.filePath)}`}
                   >
                     <FaDownload /> Download
                   </a>

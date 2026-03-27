@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import "../../style/AdminUserList.css";
 
 const AdminUserList = () => {
@@ -15,9 +15,7 @@ const AdminUserList = () => {
   const fetchUsers = async () => {
     try {
       const token = localStorage.getItem("token");
-      const response = await axios.get("http://localhost:8080/api/userList", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await api.get("/api/userList");
       setUsers(response.data);
     } catch (err) {
       setError("Failed to load users");
@@ -29,7 +27,7 @@ const AdminUserList = () => {
     if (!window.confirm("Are you sure you want to delete this user?")) return;
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:8080/api/delete/${id}`, {
+      await api.delete(`/api/delete/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setUsers(users.filter((u) => u.id !== id));
@@ -43,8 +41,8 @@ const AdminUserList = () => {
   const handleUpdate = async (id, newType) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.put(
-        `http://localhost:8080/api/users/${id}`,
+      await api.put(
+        `/api/users/${id}`,
         { user_type: newType },
         { headers: { Authorization: `Bearer ${token}` } }
       );

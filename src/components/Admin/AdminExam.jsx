@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import "../../style/AdminExam.css";
 
 const AdminExam = () => {
@@ -15,7 +15,7 @@ const AdminExam = () => {
 
   const fetchExams = async () => {
     try {
-      const res = await axios.get("http://localhost:8080/api/exams/all"); 
+      const res = await api.get("/api/exams/all"); 
       setExams(res.data);
     } catch (err) {
       setError("Failed to load exams");
@@ -26,7 +26,7 @@ const AdminExam = () => {
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this exam?")) return;
     try {
-      await axios.delete(`http://localhost:8080/api/exams/delete/${id}`);
+      await api.delete(`/api/exams/delete/${id}`);
       setExams(exams.filter((e) => e.id !== id));
       alert("Exam deleted successfully");
     } catch (err) {
@@ -37,7 +37,7 @@ const AdminExam = () => {
 
   const handleUpdate = async (id) => {
     try {
-      await axios.put(`http://localhost:8080/api/exams/update/${id}`, {
+      await api.put(`/api/exams/update/${id}`, {
         title: updatedTitle,
         status: updatedStatus,
       });

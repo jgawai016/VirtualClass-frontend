@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import axios from "axios";
+import api from "../Home/API";
 
 const TeacherMeeting = () => {
   const { classCode } = useParams();
@@ -38,7 +38,7 @@ const TeacherMeeting = () => {
         if (videoRef.current) videoRef.current.srcObject = mediaStream;
 
         // Notify backend that session has started
-        await axios.post("http://localhost:8080/api/live/start", null, {
+        await api.post("/api/live/start", null, {
           params: { classCode, teacherId },
         });
       } catch (error) {
@@ -61,7 +61,7 @@ const TeacherMeeting = () => {
     setLoadingStop(true);
 
     try {
-      await axios.post("http://localhost:8080/api/live/stop", null, {
+      await api.post("/api/live/stop", null, {
         params: { classCode, teacherId },
       });
 

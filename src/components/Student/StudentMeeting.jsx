@@ -5,52 +5,98 @@ import { useLocation, useParams } from "react-router-dom";
 const StudentMeeting = () => {
   const { classCode } = useParams();
   const location = useLocation();
-  const teacherToken = location.state?.meetingToken;
+  const teacherToken = location.state?.session?.token; // Updated to use session object
 
-  const videoRef = useRef();
+  const studentVideoRef = useRef(null);
+  const teacherVideoRef = useRef(null);
   const [peer, setPeer] = useState(null);
 
   useEffect(() => {
-    if (!teacherToken) return alert("No meeting token found!");
+    if (!teacherToken) {
+      alert("No active meeting token found!");
+      return;
+    }
 
-    const startStudentMeeting = async () => {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true,
-      });
+    let localStream;
+    const startMeeting = async () => {
+      try {
+        // Get student media
+        localStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: true,
+        });
 
-      if (videoRef.current) videoRef.current.srcObject = stream;
+        if (studentVideoRef.current) {
+          studentVideoRef.current.srcObject = localStream;
+        }
 
-      const newPeer = new Peer({
-        initiator: false,
-        trickle: false,
-        stream,
-      });
+        // Initialize Peer
+        const newPeer = new Peer({
+          initiator: false, // Student is the receiver
+          trickle: false,
+          stream: localStream,
+        });
 
-      newPeer.on("signal", (data) => {
-        console.log("Student Signal Data (send to teacher):", data);
-        // In a real app, send this back to backend or teacher
-      });
+        // Send signal to teacher
+        newPeer.on("signal", (data) => {
+          console.log("Student Signal Data:", data);
+          // You would send this to backend or teacher via websocket
+        });
 
-      newPeer.on("stream", (teacherStream) => {
-        const video = document.getElementById("teacherVideo");
-        if (video) video.srcObject = teacherStream;
-      });
+        // Receive teacher stream
+        newPeer.on("stream", (teacherStream) => {
+          if (teacherVideoRef.current) {
+            teacherVideoRef.current.srcObject = teacherStream;
+          }
+        });
 
-      // Signal teacher's token
-      newPeer.signal(JSON.parse(teacherToken));
-      setPeer(newPeer);
+        // Signal teacher's token
+        newPeer.signal(JSON.parse(teacherToken));
+
+        setPeer(newPeer);
+      } catch (err) {
+        console.error("Error accessing media devices:", err);
+        alert("Could not access camera or microphone.");
+      }
     };
 
-    startStudentMeeting();
+    startMeeting();
+
+    // Cleanup on unmount
+    return () => {
+      if (peer) peer.destroy();
+      if (localStream) {
+        localStream.getTracks().forEach((track) => track.stop());
+      }
+    };
   }, [teacherToken]);
 
   return (
-    <div>
+    <div style={{ padding: "20px" }}>
       <h2>Student Meeting - Class {classCode}</h2>
-      <video ref={videoRef} autoPlay playsInline muted />
-      <h4>Teacher Video:</h4>
-      <video id="teacherVideo" autoPlay playsInline />
+
+      <div style={{ display: "flex", gap: "20px", marginTop: "20px" }}>
+        <div>
+          <h4>Your Video</h4>
+          <video
+            ref={studentVideoRef}
+            autoPlay
+            playsInline
+            muted
+            style={{ width: "300px", border: "1px solid #ccc", borderRadius: "8px" }}
+          />
+        </div>
+
+        <div>
+          <h4>Teacher Video</h4>
+          <video
+            ref={teacherVideoRef}
+            autoPlay
+            playsInline
+            style={{ width: "300px", border: "1px solid #ccc", borderRadius: "8px" }}
+          />
+        </div>
+      </div>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import "../../style/StudentClass.css";
 
 import {
@@ -42,106 +42,89 @@ const StudentClass = () => {
   const [liveSession, setLiveSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [student, setStudent] = useState(null);
-  
 
+  // Load student from localStorage
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     if (storedUser) setStudent(JSON.parse(storedUser));
   }, []);
 
+  // Fetch class details including materials, teacher, schedule, exams
   useEffect(() => {
     const fetchClassDetails = async () => {
+      if (!classCode) return;
       try {
-        const matRes = await axios.get(
-          `http://localhost:8080/api/materials/class/${classCode}`
-        );
+        // Materials
+        const matRes = await api.get(`/api/materials/class/${classCode}`);
         setMaterials(matRes.data || []);
 
-        const classRes = await axios.get(
-          `http://localhost:8080/api/classes/code/${classCode}`
-        );
+        // Class info
+        const classRes = await api.get(`/api/classes/code/${classCode}`);
         const data = classRes.data;
-        console.log("Class details:", data);
 
-        // Handle different teacher structures
-        if (data.teacher) {
-          setTeacher(data.teacher);
-        } else if (data.teacherInfo) {
-          setTeacher(data.teacherInfo);
-        } else if (data.teacherId) {
-          const teacherRes = await axios.get(
-            `http://localhost:8080/api/personalinfo/getInfoById/${data.teacherId}`
-          );
+        // Teacher info
+        if (data.teacher) setTeacher(data.teacher);
+        else if (data.teacherInfo) setTeacher(data.teacherInfo);
+        else if (data.teacherId) {
+          const teacherRes = await api.get(`/api/personalinfo/getInfoById/${data.teacherId}`);
           setTeacher(teacherRes.data);
         }
 
         setSchedule(data.schedule || []);
 
-        const examRes = await axios.get(
-          `http://localhost:8080/api/exams/class/${classCode}`
-        );
+        // Exams
+        const examRes = await api.get(`/api/exams/class/${classCode}`);
         setExams(examRes.data || []);
       } catch (error) {
         console.error("Error fetching class details:", error);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
-    if (classCode) fetchClassDetails();
+    fetchClassDetails();
   }, [classCode]);
 
-  const checkLiveSession = async () => {
-    try {
-      const res = await axios.get(
-        `http://localhost:8080/api/live/status/${classCode}`
-      );
-      setLiveSession(res.data); // null if no active session
-    } catch (error) {
-      console.error("Error checking live session:", error);
-      setLiveSession(null);
-    }
-  };
-
+  // Live session check every 5 seconds
   useEffect(() => {
     if (!classCode) return;
+
+    const checkLiveSession = async () => {
+      try {
+        const res = await api.get(`/api/live/status/${classCode}`);
+        setLiveSession(res.data);
+      } catch (err) {
+        console.error("Error checking live session:", err);
+        setLiveSession(null);
+      }
+    };
+
     checkLiveSession();
-    const interval = setInterval(() => checkLiveSession(), 5000);
+    const interval = setInterval(checkLiveSession, 5000);
     return () => clearInterval(interval);
   }, [classCode]);
 
   const joinSession = async () => {
     try {
-      const res = await axios.get(`http://localhost:8080/api/live/join/${classCode}`);
-      const session = res.data; // contains streamUrl or token
+      const res = await api.get(`/api/live/join/${classCode}`);
+      const session = res.data;
 
-      if (!session || !session.token) { // <- check token
+      if (!session || !session.token) {
         alert("No active session or no token found.");
         return;
       }
 
-      // Navigate to student meeting page with session token
       navigate(`/student/meeting/${classCode}`, { state: { session } });
-    } catch (error) {
-      console.error("Cannot join session:", error);
+    } catch (err) {
+      console.error("Cannot join session:", err);
       alert("No active session or you are not enrolled in this class.");
     }
   };
 
-  useEffect(() => {
-  const check = async () => {
-    try {
-      const res = await axios.get(`http://localhost:8080/api/live/status/${classCode}`);
-      setLiveSession(res.data);
-    } catch { setLiveSession(null); }
-  };
-  check();
-  const interval = setInterval(check, 5000); // every 5s
-  return () => clearInterval(interval);
-}, [classCode]);
-
   return (
     <div className="student-class-container">
-     <div className="class-header">
+      {/* Class Header */}
+      <div className="class-header">
         <div className="class-header-content">
           <h2>📘 Class Details</h2>
           <p className="class-code">Class Code: <span>{classCode}</span></p>
@@ -155,7 +138,6 @@ const StudentClass = () => {
             <FaChalkboardTeacher className="section-icon" />
             <h3>Teacher Information</h3>
           </div>
-
           <div className="teacher-details">
             <p><strong>Name:</strong> {teacher.personalInfo?.fullName || teacher.fullName}</p>
             <p><strong>Email:</strong> {teacher.personalInfo?.email || "Not available"}</p>
@@ -177,34 +159,31 @@ const StudentClass = () => {
         </div>
       )}
 
-        {/* Live Class */}
+      {/* Live Class */}
       <div className="section card">
-      <div className="live-header">
-        <h3><FaVideo className="section-icon" /> Live Class</h3>
-        {liveSession?.status === "ACTIVE" && <span className="live-badge">LIVE</span>}
+        <div className="live-header">
+          <h3><FaVideo className="section-icon" /> Live Class</h3>
+          {liveSession?.status === "ACTIVE" && <span className="live-badge">LIVE</span>}
+        </div>
+        {liveSession?.status === "ACTIVE" ? (
+          <div className="live-card active">
+            <p>🔴 Teacher is currently conducting the class.</p>
+            <button className="join-live-btn" onClick={joinSession}>Join Live Class</button>
+          </div>
+        ) : (
+          <div className="live-card waiting">
+            <p>🕒 Waiting for teacher...</p>
+          </div>
+        )}
       </div>
-
-      {liveSession?.status === "ACTIVE" ? (
-        <div className="live-card active">
-          <p>🔴 Teacher is currently conducting the class.</p>
-          <button className="join-live-btn" onClick={joinSession}>
-            Join Live Class
-          </button>
-        </div>
-      ) : (
-        <div className="live-card waiting">
-          <p>🕒 Waiting for teacher...</p>
-        </div>
-      )}
-    </div>
 
       {/* Exams */}
       {exams.length > 0 && (
         <div className="section card">
           <h3><FaClipboardList className="section-icon" /> Exams</h3>
           <ul>
-            {exams.sort((a, b) => new Date(a.startTime) - new Date(b.startTime))
-              .map((exam) => {
+            {exams.sort((a,b) => new Date(a.startTime) - new Date(b.startTime))
+              .map(exam => {
                 const now = new Date();
                 const start = new Date(exam.startTime);
                 const end = new Date(exam.endTime);
@@ -213,26 +192,17 @@ const StudentClass = () => {
                   <li key={exam.id} className="exam-item">
                     <div className="exam-info">
                       <strong>{exam.title}</strong>
-                      <span className={`status ${exam.status?.toLowerCase()}`}>
-                        {exam.status}
-                      </span>
+                      <span className={`status ${exam.status?.toLowerCase()}`}>{exam.status}</span>
                       <p>{start.toLocaleString()} - {end.toLocaleString()}</p>
                     </div>
                     {isActive && student ? (
-                      <button
-                        className="attempt-exam-btn"
-                        onClick={() =>
-                          navigate(`/studentdashboard/exam/${exam.id}`, {
-                            state: { studentId: student.id }
-                          })
-                        }
+                      <button className="attempt-exam-btn"
+                        onClick={() => navigate(`/studentdashboard/exam/${exam.id}`, { state: { studentId: student.id } })}
                       >
                         Attempt Exam
                       </button>
                     ) : (
-                      <span className="exam-not-active">
-                        {now < start ? "Upcoming" : "Closed"}
-                      </span>
+                      <span className="exam-not-active">{now < start ? "Upcoming" : "Closed"}</span>
                     )}
                   </li>
                 );
@@ -258,7 +228,7 @@ const StudentClass = () => {
           <p>No study materials uploaded yet.</p>
         ) : (
           <div className="materials-grid">
-            {materials.map((material) => (
+            {materials.map(material => (
               <div key={material.id} className="material-card">
                 <div className="material-top">
                   <div className="file-icon">{getFileIcon(material.fileName)}</div>
@@ -269,14 +239,14 @@ const StudentClass = () => {
                 </div>
                 <div className="material-actions">
                   <a
-                    href={`http://localhost:8080/api/materials/download/${material.fileName}`}
+                    href={`${api.defaults.baseURL}/api/materials/download/${material.fileName}`}
                     download
                     className="download-btn"
                   >
                     <FaDownload /> Download
                   </a>
                   <a
-                    href={`http://localhost:8080/api/materials/download/${material.fileName}`}
+                    href={`${api.defaults.baseURL}/api/materials/download/${material.fileName}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="view-btn"

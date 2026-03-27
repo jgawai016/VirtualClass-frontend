@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import "../../style/AdminAssignment.css";
 
 const AdminAssignment = () => {
@@ -12,7 +12,7 @@ const AdminAssignment = () => {
 
   const fetchAssignments = async () => {
     try {
-      const res = await axios.get("http://localhost:8080/api/assignments/all");
+      const res = await api.get("/api/assignments/all");
       setAssignments(res.data);
     } catch (err) {
       setError("Failed to load assignments");

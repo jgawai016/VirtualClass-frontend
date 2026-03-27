@@ -1,19 +1,20 @@
 import React, { useEffect, useRef } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import Peer from "simple-peer";
 
-function StudentLiveSession() {
+const StudentLiveSession = () => {
   const { classCode } = useParams();
-  const location = useLocation();
 
   const videoRef = useRef(null);
   const stompClient = useRef(null);
   const peer = useRef(null);
 
   useEffect(() => {
-    // 🔌 Connect WebSocket
+    if (!classCode) return;
+
+    // 🔌 Initialize WebSocket connection
     stompClient.current = new Client({
       webSocketFactory: () => new SockJS("http://localhost:8080/ws"),
       reconnectDelay: 5000,
@@ -21,20 +22,19 @@ function StudentLiveSession() {
       onConnect: () => {
         console.log("Student connected to WebSocket ✅");
 
+        // 🛰 Subscribe to signals from teacher
         stompClient.current.subscribe(`/topic/signal/${classCode}`, (msg) => {
           const data = JSON.parse(msg.body);
-
-          if (peer.current) {
-            peer.current.signal(data);
-          }
+          if (peer.current) peer.current.signal(data);
         });
 
-        // 👇 Create peer (student is NOT initiator)
+        // 👩‍💻 Initialize Peer (student is NOT initiator)
         peer.current = new Peer({
           initiator: false,
           trickle: false,
         });
 
+        // 🔄 Send student's signaling data back to teacher
         peer.current.on("signal", (data) => {
           stompClient.current.publish({
             destination: `/app/signal/${classCode}`,
@@ -42,18 +42,22 @@ function StudentLiveSession() {
           });
         });
 
-        // 🎥 Receive stream from teacher
+        // 🎥 Receive video stream from teacher
         peer.current.on("stream", (stream) => {
           if (videoRef.current) {
             videoRef.current.srcObject = stream;
           }
         });
       },
+
+      onStompError: (err) => {
+        console.error("STOMP error:", err);
+      },
     });
 
     stompClient.current.activate();
 
-    // 🧹 Cleanup
+    // 🧹 Cleanup on component unmount
     return () => {
       if (peer.current) peer.current.destroy();
       if (stompClient.current) stompClient.current.deactivate();
@@ -73,6 +77,6 @@ function StudentLiveSession() {
       />
     </div>
   );
-}
+};
 
 export default StudentLiveSession;

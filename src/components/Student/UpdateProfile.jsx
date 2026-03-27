@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 
 const StudentProfile = () => {
   const userId = localStorage.getItem("userId");
-  const token = localStorage.getItem("token");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -13,14 +12,13 @@ const StudentProfile = () => {
   });
 
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  // Load existing data from backend
+  // Load existing profile data
   useEffect(() => {
-    axios
-      .get(`http://localhost:8080/api/personalinfo/getInfoById/${userId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-      .then((res) => {
+    const fetchProfile = async () => {
+      try {
+        const res = await api.get(`/api/personalinfo/getInfoById/${userId}`);
         if (res.data) {
           setFormData({
             fullName: res.data.fullName || "",
@@ -29,11 +27,22 @@ const StudentProfile = () => {
             course: res.data.course || ""
           });
         }
-      })
-      .catch((err) => console.log(err));
-  }, [userId, token]);
+      } catch (err) {
+        console.error("Failed to fetch profile:", err);
+        setMessage("Failed to load profile ❌");
+      }
+    };
+    fetchProfile();
+  }, [userId]);
 
-  // Handle input change
+  // Auto-hide messages after 4 seconds
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(""), 4000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  // Handle input changes
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -41,32 +50,24 @@ const StudentProfile = () => {
     });
   };
 
-  // Update data
+  // Update profile
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    setSubmitting(true);
     try {
-      const response = await axios.put(
-        `http://localhost:8080/api/personalinfo/update/${userId}`,
-        formData,
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
-
-      // Update form with latest info from response
+      const res = await api.put(`/api/personalinfo/update/${userId}`, formData);
       setFormData({
-        fullName: response.data.fullName || "",
-        email: response.data.email || "",
-        contact: response.data.contact || "",
-        course: response.data.course || ""
+        fullName: res.data.fullName || "",
+        email: res.data.email || "",
+        contact: res.data.contact || "",
+        course: res.data.course || ""
       });
-
-      setMessage("Profile updated successfully");
+      setMessage("Profile updated successfully ✅");
     } catch (error) {
-      console.error(error);
-      setMessage("Update failed");
+      console.error("Update failed:", error);
+      setMessage("Update failed ❌");
     }
+    setSubmitting(false);
   };
 
   return (
@@ -82,6 +83,7 @@ const StudentProfile = () => {
             value={formData.fullName}
             onChange={handleChange}
             style={styles.input}
+            required
           />
 
           <input
@@ -91,6 +93,7 @@ const StudentProfile = () => {
             value={formData.email}
             onChange={handleChange}
             style={styles.input}
+            required
           />
 
           <input
@@ -100,6 +103,7 @@ const StudentProfile = () => {
             value={formData.contact}
             onChange={handleChange}
             style={styles.input}
+            required
           />
 
           <input
@@ -111,8 +115,8 @@ const StudentProfile = () => {
             style={styles.input}
           />
 
-          <button type="submit" style={styles.button}>
-            Update Profile
+          <button type="submit" style={styles.button} disabled={submitting}>
+            {submitting ? "Updating..." : "Update Profile"}
           </button>
 
           {message && <p style={styles.message}>{message}</p>}

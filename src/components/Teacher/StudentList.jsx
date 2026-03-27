@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import "../../style/StudentsList.css";
 
 const StudentsList = ({ classCode }) => {
@@ -9,7 +9,7 @@ const StudentsList = ({ classCode }) => {
   useEffect(() => {
     const fetchStudents = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/api/students"); // Only students
+        const res = await api.get("/api/students"); // Only students
         setStudents(res.data);
         setLoading(false);
       } catch (err) {

@@ -3,8 +3,16 @@ import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import CreateAssignment from "../Assignment/CreateAssignment";
 import AssignmentList from "../Assignment/AssignmentList";
-import CreateExam from "../Exam/CreateExam"; // ✅ NEW IMPORT
-import { FaCopy, FaUserPlus, FaTrash, FaPlay, FaStop, FaRedo, FaSearch } from "react-icons/fa";
+import CreateExam from "../Exam/CreateExam";
+import {
+  FaCopy,
+  FaUserPlus,
+  FaTrash,
+  FaPlay,
+  FaStop,
+  FaRedo,
+  FaSearch
+} from "react-icons/fa";
 import "../../style/ClassDetail.css";
 
 const ClassDetailByCode = () => {
@@ -19,8 +27,7 @@ const ClassDetailByCode = () => {
   const [loading, setLoading] = useState(true);
   const [loadingStop, setLoadingStop] = useState(false);
   const [isLive, setIsLive] = useState(false);
-
-  const [showExamForm, setShowExamForm] = useState(false); // ✅ NEW STATE
+  const [showExamForm, setShowExamForm] = useState(false);
 
   const storedUser = JSON.parse(localStorage.getItem("user"));
   const teacherId = storedUser?.id;
@@ -28,21 +35,28 @@ const ClassDetailByCode = () => {
   // ================= FETCH CLASS DATA =================
   const fetchClassData = async () => {
     try {
-      const classRes = await axios.get(`http://localhost:8080/api/classes/code/${classCode}`);
+      const classRes = await axios.get(
+        `http://localhost:8080/api/classes/code/${classCode}`
+      );
       setClassInfo(classRes.data);
 
-      const enrolledRes = await axios.get(`http://localhost:8080/api/enrollment/class/${classCode}/students`);
+      const enrolledRes = await axios.get(
+        `http://localhost:8080/api/enrollment/class/${classCode}/students`
+      );
       const enrolled = enrolledRes.data;
       setEnrolledStudents(enrolled);
 
-      const allStudentsRes = await axios.get(`http://localhost:8080/api/students`);
+      const allStudentsRes = await axios.get(
+        `http://localhost:8080/api/students`
+      );
       const allStudents = allStudentsRes.data;
 
-      const enrolledIds = new Set(enrolled.map(s => s.id));
-      const notEnrolledStudents = allStudents.filter(s => !enrolledIds.has(s.id));
+      const enrolledIds = new Set(enrolled.map((s) => s.id));
+      const notEnrolledStudents = allStudents.filter(
+        (s) => !enrolledIds.has(s.id)
+      );
       setNotEnrolled(notEnrolledStudents);
       setAllNotEnrolled(notEnrolledStudents);
-
     } catch (error) {
       console.error("Error fetching class data:", error);
     } finally {
@@ -50,10 +64,12 @@ const ClassDetailByCode = () => {
     }
   };
 
-  // ================= LIVE =================
+  // ================= LIVE SESSION =================
   const checkLiveSession = async () => {
     try {
-      const res = await axios.get(`http://localhost:8080/api/live/status/${classCode}`);
+      const res = await axios.get(
+        `http://localhost:8080/api/live/status/${classCode}`
+      );
       setIsLive(res.data?.status === "ACTIVE");
     } catch (error) {
       console.error(error);
@@ -61,15 +77,15 @@ const ClassDetailByCode = () => {
   };
 
   const startSession = async () => {
-    const id = teacherId;
-    if (!id) return alert("Teacher info not found!");
-
+    if (!teacherId) return alert("Teacher info not found!");
     try {
-      await axios.post("http://localhost:8080/api/live/start", null, {
-        params: { classCode, teacherId: id },
-      });
+      await axios.post(
+        "http://localhost:8080/api/live/start",
+        null,
+        { params: { classCode, teacherId } }
+      );
       setIsLive(true);
-      navigate(`/teacher/live/${classCode}`, { state: { teacherId: id } });
+      navigate(`/teacher/live/${classCode}`, { state: { teacherId } });
     } catch (error) {
       alert("Cannot start session");
     }
@@ -78,9 +94,11 @@ const ClassDetailByCode = () => {
   const stopSession = async () => {
     setLoadingStop(true);
     try {
-      await axios.post("http://localhost:8080/api/live/stop", null, {
-        params: { classCode, teacherId },
-      });
+      await axios.post(
+        "http://localhost:8080/api/live/stop",
+        null,
+        { params: { classCode, teacherId } }
+      );
       setIsLive(false);
     } catch (error) {
       alert("Error stopping session");
@@ -89,19 +107,20 @@ const ClassDetailByCode = () => {
     }
   };
 
-  // ================= SEARCH =================
-  const searchStudents = value => {
+  // ================= SEARCH STUDENTS =================
+  const searchStudents = (value) => {
     setSearch(value);
     if (!value) return setNotEnrolled(allNotEnrolled);
 
     const filtered = allNotEnrolled.filter(
-      s => s.fullName?.toLowerCase().includes(value.toLowerCase()) ||
-           s.email?.toLowerCase().includes(value.toLowerCase())
+      (s) =>
+        s.fullName?.toLowerCase().includes(value.toLowerCase()) ||
+        s.email?.toLowerCase().includes(value.toLowerCase())
     );
     setNotEnrolled(filtered);
   };
 
-  // ================= COPY =================
+  // ================= COPY CLASS CODE =================
   const copyClassCode = () => {
     navigator.clipboard.writeText(classCode);
     alert("Copied ✅");
@@ -119,17 +138,22 @@ const ClassDetailByCode = () => {
 
   return (
     <div className="class-dashboard">
-
-      {/* CLASS INFO */}
+      {/* ===== CLASS INFO ===== */}
       <div className="class-card">
         <h2>{classInfo.className}</h2>
+        <p>{classInfo.subject}</p>
+        <p>{classInfo.teacher?.fullName}</p>
 
         <div className="header-buttons">
           {!isLive ? (
-            <button onClick={startSession}><FaPlay /> Go Live</button>
+            <button onClick={startSession}>
+              <FaPlay /> Go Live
+            </button>
           ) : (
             <>
-              <button onClick={() => navigate(`/teacher/live/${classCode}`)}>
+              <button
+                onClick={() => navigate(`/teacher/live/${classCode}`)}
+              >
                 <FaRedo /> Rejoin
               </button>
               <button onClick={stopSession} disabled={loadingStop}>
@@ -139,52 +163,45 @@ const ClassDetailByCode = () => {
           )}
         </div>
 
-        <p>{classInfo.subject}</p>
-        <p>{classInfo.teacher?.fullName}</p>
-
-        <button onClick={copyClassCode}><FaCopy /></button>
+        <button onClick={copyClassCode}>
+          <FaCopy /> Copy Code
+        </button>
       </div>
 
-      {/* ================= EXAM SECTION (NEW) ================= */}
+      {/* ===== EXAMS ===== */}
       <div className="section">
         <h3>Exams</h3>
-
         {!showExamForm ? (
-          <button onClick={() => setShowExamForm(true)}>
-            ➕ Create Exam
-          </button>
+          <button onClick={() => setShowExamForm(true)}>➕ Create Exam</button>
         ) : (
-          <CreateExam
-            classCode={classCode}
-            teacherId={teacherId}
-          />
+          <CreateExam classCode={classCode} teacherId={teacherId} />
         )}
       </div>
 
-      {/* ================= ASSIGNMENT ================= */}
+      {/* ===== ASSIGNMENTS ===== */}
       <CreateAssignment classCode={classCode} teacherId={teacherId} />
       <AssignmentList classCode={classCode} />
 
-      {/* ================= INVITE ================= */}
+      {/* ===== INVITE STUDENTS ===== */}
       <div className="section">
         <h3>Invite Students</h3>
-
         <input
           value={search}
           onChange={(e) => searchStudents(e.target.value)}
           placeholder="Search..."
         />
-
         <div className="grid">
-          {notEnrolled.map(s => (
-            <div key={s.id}>
+          {notEnrolled.map((s) => (
+            <div key={s.id} className="student-card">
               <h4>{s.fullName}</h4>
               <p>{s.email}</p>
+              <button>
+                <FaUserPlus /> Enroll
+              </button>
             </div>
           ))}
         </div>
       </div>
-
     </div>
   );
 };

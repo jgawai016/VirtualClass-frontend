@@ -1,0 +1,56 @@
+/* Container for the result page */
+.result-page {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 25px 30px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.result-page h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #333;
+  font-size: 28px;
+}
+
+/* Individual result details */
+.result-page p {
+  font-size: 16px;
+  margin: 10px 0;
+  color: #555;
+}
+
+/* Highlight numbers */
+.result-page strong {
+  color: #222;
+}
+
+/* Back button */
+.back-btn {
+  display: block;
+  width: 100%;
+  padding: 10px 0;
+  margin-top: 25px;
+  background-color: #4e73df;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.back-btn:hover {
+  background-color: #2e59d9;
+}
+
+/* Error message */
+.error {
+  color: #ff4d4f;
+  text-align: center;
+  font-weight: bold;
+  margin: 20px 0;
+}

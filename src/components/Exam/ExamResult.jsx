@@ -1,60 +1,60 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 
 const ExamResults = ({ examId }) => {
-
   const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  useEffect(()=>{
+  useEffect(() => {
+    const fetchResults = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        const res = await api.get(`/api/exam-attempt/results/${examId}`);
+        setResults(res.data || []);
+      } catch (err) {
+        console.error(err);
+        setError("Failed to fetch results");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    axios
-      .get(`http://localhost:8080/api/exam-attempt/results/${examId}`)
-      .then(res => setResults(res.data));
+    if (examId) fetchResults();
+  }, [examId]);
 
-  },[examId]);
-
-  return(
-
-    <div>
-
+  return (
+    <div className="exam-results-container">
       <h2>Exam Results</h2>
 
-      <table border="1">
+      {loading && <p>Loading results...</p>}
+      {error && <p className="error">{error}</p>}
 
-        <thead>
+      {!loading && results.length === 0 && <p>No results available</p>}
 
-          <tr>
-
-            <th>Student ID</th>
-
-            <th>Marks</th>
-
-          </tr>
-
-        </thead>
-
-        <tbody>
-
-          {results.map((r,index)=>(
-
-            <tr key={index}>
-
-              <td>{r.studentId}</td>
-
-              <td>{r.obtainedMarks}/{r.totalMarks}</td>
-
+      {results.length > 0 && (
+        <table className="results-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Marks Obtained</th>
             </tr>
-
-          ))}
-
-        </tbody>
-
-      </table>
-
+          </thead>
+          <tbody>
+            {results.map((r, index) => (
+              <tr key={index}>
+                <td>{r.studentId}</td>
+                <td>
+                  {r.obtainedMarks} / {r.totalMarks}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
-
   );
-
 };
 
 export default ExamResults;

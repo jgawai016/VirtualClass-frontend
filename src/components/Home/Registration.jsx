@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "./API";
 import { useNavigate } from "react-router-dom";
 import Lottie from "lottie-react";
 import SuccessCheck from "../../Images/Success Check.json";
@@ -25,8 +25,8 @@ const Registration = () => {
 
     if (userType === "GUARDIAN") {
 
-      axios
-        .get("http://localhost:8080/api/students")
+      api
+        .get("/api/students")
         .then((res) => setStudents(res.data))
         .catch((err) => console.error(err));
 
@@ -69,6 +69,7 @@ const Registration = () => {
         username,
         password,
         email,
+        contact,
         userType,
         ...(userType === "GUARDIAN" && { studentId: Number(selectedStudent) })
 
@@ -76,10 +77,10 @@ const Registration = () => {
 
       const url =
         userType === "GUARDIAN"
-          ? "http://localhost:8080/api/guardian/register"
-          : "http://localhost:8080/api/register";
+          ? "/api/guardian/register"
+          : "/api/register";
 
-      await axios.post(url, payload);
+      await api.post(url, payload);
 
       // show success animation
       setMessage("Registration Successful");

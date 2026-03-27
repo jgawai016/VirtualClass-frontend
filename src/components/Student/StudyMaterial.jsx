@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
-import { FaFilePdf, FaDownload } from "react-icons/fa";
-import { FaEye } from "react-icons/fa";
+import api from "../Home/API"; // Use your API instance
+import { FaFilePdf, FaDownload, FaEye } from "react-icons/fa";
 
 const StudyMaterial = () => {
   const [materials, setMaterials] = useState([]);
@@ -9,16 +8,19 @@ const StudyMaterial = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    axios
-      .get("http://localhost:8080/api/study-materials") // Replace with your API
-      .then((res) => {
+    const fetchMaterials = async () => {
+      try {
+        const res = await api.get("/api/study-materials"); // relative to baseURL in api.js
         setMaterials(res.data);
-        setLoading(false);
-      })
-      .catch((err) => {
+      } catch (err) {
+        console.error(err);
         setError("Failed to fetch study materials");
+      } finally {
         setLoading(false);
-      });
+      }
+    };
+
+    fetchMaterials();
   }, []);
 
   if (loading)
@@ -27,6 +29,7 @@ const StudyMaterial = () => {
         Loading materials...
       </p>
     );
+
   if (error)
     return (
       <p className="text-center mt-20 text-red-500 font-semibold">{error}</p>
@@ -51,14 +54,15 @@ const StudyMaterial = () => {
                   {mat.title}
                 </h3>
               </div>
-              <p className="text-gray-600 mb-2">{mat.description}</p>
+              {mat.description && <p className="text-gray-600 mb-2">{mat.description}</p>}
               <p className="text-gray-400 text-sm">
                 Uploaded: {new Date(mat.uploadedAt).toLocaleDateString()}
               </p>
             </div>
 
-                <a
-                href={`http://localhost:8080/api/materials/download/${mat.fileName}`}
+            <div className="flex mt-3 space-x-3">
+              <a
+                href={`/api/materials/download/${mat.fileName}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="view-btn"
@@ -67,12 +71,13 @@ const StudyMaterial = () => {
               </a>
 
               <a
-                href={`http://localhost:8080/api/materials/download/${mat.fileName}`}
-                download={mat.fileName} // <-- this tells browser to download
+                href={`/api/materials/download/${mat.fileName}`}
+                download={mat.fileName}
                 className="download-btn"
               >
                 <FaDownload /> Download
               </a>
+            </div>
           </div>
         ))}
       </div>

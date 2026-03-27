@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import '../../style/CreateExam.css';
+import api from "../Home/API";
+import "../../style/CreateExam.css";
 
 const CreateExam = ({ classCode, teacherId }) => {
   const navigate = useNavigate();
 
-  const [step, setStep] = useState(1); // 1 = exam details, 2 = add questions
+  const [loading, setLoading] = useState(false);
+
   const [examDetails, setExamDetails] = useState({
     title: "",
     description: "",
@@ -15,72 +16,113 @@ const CreateExam = ({ classCode, teacherId }) => {
   });
 
   const handleChange = (e) => {
-    setExamDetails({ ...examDetails, [e.target.name]: e.target.value });
+    setExamDetails({
+      ...examDetails,
+      [e.target.name]: e.target.value,
+    });
   };
 
   const saveExamDetails = async () => {
     try {
-      const res = await axios.post("http://localhost:8080/api/exams/create", {
-        ...examDetails,
+      setLoading(true);
+
+      // ✅ Trim values
+      const cleanedData = {
+        title: examDetails.title.trim(),
+        description: examDetails.description.trim(),
+        startTime: examDetails.startTime,
+        endTime: examDetails.endTime,
+      };
+
+      // ✅ Validation
+      if (!cleanedData.title || !cleanedData.startTime || !cleanedData.endTime) {
+        alert("Please fill all required fields");
+        return;
+      }
+
+      // ✅ Time validation
+      if (new Date(cleanedData.endTime) <= new Date(cleanedData.startTime)) {
+        alert("End time must be after start time");
+        return;
+      }
+
+      const res = await api.post("/api/exams/create", {
+        ...cleanedData,
         classCode,
         teacherId,
       });
-      const examId = res.data.id; // backend should return created exam id
-      // move to next step with examId
+
+      const examId = res.data.id;
+
+      // ✅ Navigate to next step
       navigate(`/teacher/exam/${examId}/questions`);
+
     } catch (err) {
       console.error(err);
-      alert("Error creating exam details");
+
+      // ✅ Better error message
+      alert(err.response?.data?.message || "Error creating exam");
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (step === 1) {
-    return (
-      <div className="create-exam-form-card w-75">
-          <h3 className="exam-form-title">Create Exam Details</h3>
+  // ✅ Disable button if invalid
+  const isFormValid =
+    examDetails.title.trim() &&
+    examDetails.startTime &&
+    examDetails.endTime;
 
-          <input
-            className="exam-input"
-            name="title"
-            placeholder="Exam Title"
-            value={examDetails.title}
-            onChange={handleChange}
-          />
+  return (
+    <div className="create-exam-form-card w-75">
+      <h3 className="exam-form-title">Create Exam Details</h3>
 
-          <textarea
-            className="exam-input"
-            name="description"
-            placeholder="Description"
-            value={examDetails.description}
-            onChange={handleChange}
-          />
+      <input
+        className="exam-input"
+        name="title"
+        placeholder="Exam Title"
+        value={examDetails.title}
+        onChange={handleChange}
+        required
+      />
 
-          <label className="exam-label">Start Time:</label>
-          <input
-            className="exam-input"
-            type="datetime-local"
-            name="startTime"
-            value={examDetails.startTime}
-            onChange={handleChange}
-          />
+      <textarea
+        className="exam-input"
+        name="description"
+        placeholder="Description"
+        value={examDetails.description}
+        onChange={handleChange}
+      />
 
-          <label className="exam-label">End Time:</label>
-          <input
-            className="exam-input"
-            type="datetime-local"
-            name="endTime"
-            value={examDetails.endTime}
-            onChange={handleChange}
-          />
+      <label className="exam-label">Start Time:</label>
+      <input
+        className="exam-input"
+        type="datetime-local"
+        name="startTime"
+        value={examDetails.startTime}
+        onChange={handleChange}
+        required
+      />
 
-          <button className="exam-next-btn" onClick={saveExamDetails}>
-            Next: Add Questions
-          </button>
-        </div>
-    );
-  }
+      <label className="exam-label">End Time:</label>
+      <input
+        className="exam-input"
+        type="datetime-local"
+        name="endTime"
+        value={examDetails.endTime}
+        onChange={handleChange}
+        required
+      />
 
-  return null;
+      <button
+        className="exam-next-btn"
+        onClick={saveExamDetails}
+        disabled={!isFormValid || loading}
+      >
+        {loading ? "Creating..." : "Next: Add Questions"}
+      </button>
+    </div>
+  );
 };
 
 export default CreateExam;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import { useNavigate } from "react-router-dom";
 
 import { MdClass } from "react-icons/md";
@@ -18,8 +18,8 @@ const MyClasses = () => {
 
   useEffect(() => {
 
-    axios.get(
-      `http://localhost:8080/api/enrollment/student/${studentId}/classes`
+    api.get(
+      `/api/enrollment/student/${studentId}/classes`
     )
     .then(res => setClasses(res.data))
     .catch(err => console.error(err));

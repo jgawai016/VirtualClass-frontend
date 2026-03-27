@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import ScheduleTable from "./ScheduleTable";
 import ScheduleForm from "./ScheduleForm";
 
 const SchedulePage = ({ classCode, role = "teacher" }) => {
-
   const [schedules, setSchedules] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editSchedule, setEditSchedule] = useState(null);
@@ -16,32 +15,27 @@ const SchedulePage = ({ classCode, role = "teacher" }) => {
       let res;
 
       if (role === "teacher" && !classCode) {
-        // Teacher dashboard
-        res = await axios.get(
-          `http://localhost:8080/api/schedule/teacher/${teacherId}`
-        );
+        // Fetch teacher's schedules
+        res = await api.get(`/api/schedule/teacher/${teacherId}`);
       } else {
-        // Class schedule
-        res = await axios.get(
-          "http://localhost:8080/api/schedule/weekly",
-          {
-            params: {
-              classCode,
-              startDate: new Date().toISOString().split("T")[0],
-            },
-          }
-        );
+        // Fetch class schedule (weekly)
+        res = await api.get("/api/schedule/weekly", {
+          params: {
+            classCode,
+            startDate: new Date().toISOString().split("T")[0],
+          },
+        });
       }
 
       setSchedules(res.data || []);
     } catch (err) {
-      console.error(err);
+      console.error("Error fetching schedules:", err);
     }
   };
 
   useEffect(() => {
     fetchSchedules();
-  }, []);
+  }, [classCode, role, teacherId]);
 
   return (
     <div className="container mt-3">
@@ -63,23 +57,23 @@ const SchedulePage = ({ classCode, role = "teacher" }) => {
         )}
       </div>
 
-      {/* TABLE */}
+      {/* SCHEDULE TABLE */}
       <ScheduleTable
         schedules={schedules}
         role={role}
-        onEdit={(s) => {
-          setEditSchedule(s);
+        onEdit={(schedule) => {
+          setEditSchedule(schedule);
           setShowForm(true);
         }}
       />
 
-      {/* FORM */}
+      {/* SCHEDULE FORM */}
       {showForm && (
         <ScheduleForm
           schedule={editSchedule}
           onClose={() => {
             setShowForm(false);
-            fetchSchedules();
+            fetchSchedules(); // refresh after adding/updating
           }}
         />
       )}

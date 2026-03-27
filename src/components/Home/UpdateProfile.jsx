@@ -1,13 +1,12 @@
 import { useState } from "react";
 import "../../style/UpdateProfile.css";
-import axios from "axios";
+import api from "./API";
 import { FaUserCircle, FaCamera } from "react-icons/fa";
 import { useEffect } from "react";
 
 const UpdateProfile = () => {
 
     const userId = localStorage.getItem("userId");
-    const token = localStorage.getItem("token");
     const [profileImage, setProfileImage] = useState(null);
     const [message,setMessage] = useState("");
     const [formData, setFormData] = useState({
@@ -18,10 +17,8 @@ const UpdateProfile = () => {
   });
 
    useEffect(() => {
-    axios
-      .get(`http://localhost:8080/api/personalinfo/user/${userId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+    api
+      .get(`/api/personalinfo/user/${userId}`)
       .then((res) => {
         if (res.data) {
           setFormData({
@@ -55,13 +52,10 @@ const UpdateProfile = () => {
    e.preventDefault();
  
    try {
-     const response = await axios.put(
-       `http://localhost:8080/api/personalinfo/update/${userId}`,
-       formData,
-       {
-         headers: { Authorization: `Bearer ${token}` }
-       }
-     );
+     const response = await api.put(
+        `/api/personalinfo/update/${userId}`,
+        formData
+      );
  
      if(response.status === 200){
       setMessage("Profile updated successfully");

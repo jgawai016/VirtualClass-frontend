@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import "../../style/StudentAssignment.css";
 
 const StudentAssignments = ({ classCode }) => {
 
   const [assignments, setAssignments] = useState([]);
   const [files, setFiles] = useState({});
+  const [error, setError] = useState("");
 
   const studentId = localStorage.getItem("userId");
 
@@ -19,14 +20,15 @@ const StudentAssignments = ({ classCode }) => {
   try {
     console.log("ClassCode:", classCode);
 console.log("StudentId:", studentId);
-    const res = await axios.get(
-        `http://localhost:8080/api/submissions/class/${classCode}/${studentId}`
+    const res = await api.get(
+        `/api/submissions/class/${classCode}/${studentId}`
       );
       
     setAssignments(res.data);
 
   } catch (err) {
     console.error("Error fetching assignments:", err);
+    setError("Failed to load assignments");
   }
 };
 
@@ -57,8 +59,8 @@ formData.append("file", file);
 
     try {
 
-      await axios.post(
-        "http://localhost:8080/api/submissions/submit",
+      await api.post(
+        "/api/submissions/submit",
         formData
       );
 
@@ -67,9 +69,7 @@ formData.append("file", file);
       fetchAssignments();
 
     } catch (err) {
-
-      console.error(err);
-
+     alert("Submission failed");
     }
 
   };
@@ -80,12 +80,13 @@ formData.append("file", file);
 
       <h2>Class Assignments</h2>
 
-      {assignments.length === 0 ? (
-        <p>No assignments available</p>
-      ) : (
+    {error && <p className="error">{error}</p>}
 
-        <table>
+    {!error && assignments.length === 0 ? (
+      <p>No assignments available</p>
+    ) : (
 
+      <table>
           <thead>
             <tr>
               <th>Title</th>
@@ -106,26 +107,24 @@ formData.append("file", file);
 
                 <td>{a.title}</td>
 
-                <td>{a.deadline}</td>
-
                 <td>
-
-                  {a.fileName && (
-
-                    <a
-                    href={`http://localhost:8080/api/assignments/download/${a.fileName}`}
-                    download
-                    className="download-btn"
-                    >
-                    Download
-                    </a>
-
-                  )}
-
+                  {a.deadline ? new Date(a.deadline).toLocaleString() : "N/A"}
                 </td>
 
                 <td>
+                    {a.fileName ? (
+                      <a
+                        href={`${api.defaults.baseURL}/api/assignments/download/${a.fileName}`}
+                        className="download-btn"
+                      >
+                        Download
+                      </a>
+                    ) : (
+                      "No file"
+                    )}
+                  </td>
 
+                <td>
                   {a.status === "SUBMITTED" ? (
                     "Uploaded"
                   ) : (
@@ -187,7 +186,6 @@ formData.append("file", file);
         </table>
 
       )}
-
     </div>
 
   );

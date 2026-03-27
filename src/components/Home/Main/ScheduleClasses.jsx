@@ -1,6 +1,6 @@
 import { useState,useEffect } from "react";
-import axios from "axios";
 import "../../../style/ScheduleClasses.css";
+import api from "../API";
 import Loading from '../Loading';
 
 const SceduleClasses = () => {
@@ -11,15 +11,13 @@ const SceduleClasses = () => {
 
     useEffect(() => {
         fetchAllClasses();
-        setTimeout(()=>{
-      setLoading(false);
-    },2000);
+        
     }, []);
 
     const fetchAllClasses = async () => {
         try {
-        const response = await axios.get(
-            "http://localhost:8080/api/classes/allclass"
+        const response = await api.get(
+            "/api/classes/allclass"
         );
         setClasses(response.data);
         console.log(classes);

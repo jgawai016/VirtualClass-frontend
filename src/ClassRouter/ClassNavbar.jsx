@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, Outlet } from "react-router-dom";
-import SearchBar from "./SearchBar";
 import "../style/ClassNavbar.css";
 
 const ClassNavbar = () => {

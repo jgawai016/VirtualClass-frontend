@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import "../../style/UpdateProfile.css";
-import axios from "axios";
+import api from "../Home/API";
 import { FaUserCircle, FaCamera } from "react-icons/fa";
 
 const UpdateProfile = () => {
@@ -18,8 +18,8 @@ const UpdateProfile = () => {
 
   // Load existing info
   useEffect(() => {
-    axios
-      .get(`http://localhost:8080/api/personalinfo/getInfoById/${userId}`, {
+    api
+      .get(`/api/personalinfo/getInfoById/${userId}`, {
         headers: { Authorization: `Bearer ${token}` }
       })
       .then((res) => {
@@ -53,8 +53,8 @@ const UpdateProfile = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.put(
-        `http://localhost:8080/api/personalinfo/updateInfo/${userId}`,
+      const response = await api.put(
+        `/api/personalinfo/updateInfo/${userId}`,
         formData,
         {
           headers: { Authorization: `Bearer ${token}` }

@@ -1,8 +1,6 @@
 import { useState } from "react";
-import axios from "axios";
-import { jwtDecode } from "jwt-decode";
 import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+import api from "./API";
 
 const Login = () => {
   const [username, setUsername] = useState("");
@@ -17,15 +15,17 @@ const Login = () => {
   setMessage("");
 
   try {
-    const endpoint =
-      userType.toUpperCase() === "GUARDIAN"
-        ? "http://localhost:8080/api/guardian/login"
-        : "http://localhost:8080/api/login";
+    const type = userType?.toUpperCase();
 
-    const response = await axios.post(endpoint, {
+    const endpoint =
+      type === "GUARDIAN"
+        ? "/api/guardian/login"
+        : "/api/login";
+
+    const response = await api.post(endpoint, {
       username,
       password,
-      user_type: userType,
+      userType: userType,
     });
 
     console.log("Login response:", response);

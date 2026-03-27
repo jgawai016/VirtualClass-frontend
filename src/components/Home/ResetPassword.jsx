@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import api from "./API";
 import "../../style/ResetPassword.css";
 
 const ResetPassword = () => {
@@ -29,7 +29,7 @@ const ResetPassword = () => {
 
     try {
 
-      const response = await axios.post("http://localhost:8080/api/reset-password", {
+      const response = await api.post("/api/reset-password", {
           username: formData.username,
           newPassword: formData.newPassword
         });

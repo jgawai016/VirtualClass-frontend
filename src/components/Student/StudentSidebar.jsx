@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BsFillBackspaceReverseFill } from "react-icons/bs";
-import { CgProfile } from "react-icons/cg";
 import { FaUserLarge } from "react-icons/fa6";
 import { MdOutlineAccessTimeFilled } from "react-icons/md";
 import '../../style/StudentSidebar.css';

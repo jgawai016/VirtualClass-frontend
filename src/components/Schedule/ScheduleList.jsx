@@ -1,63 +1,55 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../Home/API"; // Using your API file
+import "../../style/ScheduleList.css";
 
 const ScheduleList = ({ classCode }) => {
-
   const [schedules, setSchedules] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchSchedules();
-  }, []);
+  }, [classCode]);
 
   const fetchSchedules = async () => {
     try {
-      const res = await axios.get(
-        `http://localhost:8080/api/classes/${classCode}/schedules`
-      );
+      setLoading(true);
+      const res = await api.get(`/api/classes/${classCode}/schedules`);
       setSchedules(res.data);
     } catch (err) {
-      console.error(err);
+      console.error("Error fetching schedules:", err);
+      alert("Failed to load schedules.");
+    } finally {
+      setLoading(false);
     }
   };
 
+  if (loading) return <p style={{ padding: "20px" }}>Loading schedules...</p>;
+
+  if (schedules.length === 0)
+    return <p style={{ padding: "20px" }}>No schedules available.</p>;
+
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="schedule-list-container">
       <h2>Class Schedule</h2>
 
       {schedules.map((schedule) => (
-        <div
-          key={schedule.id}
-          style={{
-            border: "1px solid #ccc",
-            padding: "10px",
-            marginBottom: "10px"
-          }}
-        >
+        <div key={schedule.id} className="schedule-card">
           <p><b>Subject:</b> {schedule.subject}</p>
           <p><b>Date:</b> {schedule.date}</p>
           <p><b>Time:</b> {schedule.startTime} - {schedule.endTime}</p>
 
-          {/* 🔥 JOIN BUTTON */}
           {schedule.meetingLink ? (
             <button
+              className="join-btn"
               onClick={() => window.open(schedule.meetingLink, "_blank")}
-              style={{
-                background: "#6264A7",
-                color: "#fff",
-                border: "none",
-                padding: "6px 12px",
-                borderRadius: "5px",
-                cursor: "pointer"
-              }}
             >
               Join via Teams
             </button>
           ) : (
-            <span>No Meeting Link</span>
+            <span className="no-link">No Meeting Link</span>
           )}
         </div>
       ))}
-
     </div>
   );
 };

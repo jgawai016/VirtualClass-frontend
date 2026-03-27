@@ -1,56 +1,68 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import axios from "axios";
+import { useLocation, useNavigate } from "react-router-dom";
+import api from "../Home/API";
+import "../../style/ResultPage.css";
 
-function ResultPage() {
-
+const ResultPage = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const examId = location.state?.examId;
   const studentId = location.state?.studentId;
 
   const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-
     if (!examId || !studentId) return;
 
-    axios.get(
-      `http://localhost:8080/api/exam-attempt/result?examId=${examId}&studentId=${studentId}`
-    )
-    .then(res => {
+    const fetchResult = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-      setResult(res.data);
+        const res = await api.get(
+          `/api/exam-attempt/result?examId=${examId}&studentId=${studentId}`
+        );
 
-    })
-    .catch(err => {
+        if (res.data) {
+          setResult(res.data);
+        } else {
+          setError("Result not found.");
+        }
+      } catch (err) {
+        console.error(err);
+        setError("Error fetching result.");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-      console.error(err);
-      alert("Error fetching result");
-
-    });
-
+    fetchResult();
   }, [examId, studentId]);
 
-  if (!examId || !studentId)
-    return <p>Error: Missing exam or student info</p>;
+  if (!examId || !studentId) return <p className="error">Error: Missing exam or student info.</p>;
+  if (loading) return <p>Loading result...</p>;
+  if (error) return <p className="error">{error}</p>;
 
-  if (!result)
-    return <p>Loading result...</p>;
+  const percentage = ((result.obtainedMarks / result.totalMarks) * 100).toFixed(2);
 
   return (
     <div className="result-page">
-
       <h2>Exam Result</h2>
 
-      <p><b>Exam ID:</b> {examId}</p>
-      <p><b>Student ID:</b> {studentId}</p>
+      <p><strong>Exam ID:</strong> {examId}</p>
+      <p><strong>Student ID:</strong> {studentId}</p>
+      <p><strong>Total Marks:</strong> {result.totalMarks}</p>
+      <p><strong>Obtained Marks:</strong> {result.obtainedMarks}</p>
+      <p><strong>Percentage:</strong> {percentage}%</p>
 
-      <p><b>Total Marks:</b> {result.totalMarks}</p>
-      <p><b>Obtained Marks:</b> {result.obtainedMarks}</p>
-
+      <button onClick={() => navigate("/studentdashboard")} className="back-btn">
+        Back to Dashboard
+      </button>
     </div>
   );
-}
+};
 
 export default ResultPage;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../Home/API";
 import "../../style/CreateAssignment.css";
 
 const CreateAssignment = ({ classCode, teacherId }) => {
@@ -24,14 +24,9 @@ const CreateAssignment = ({ classCode, teacherId }) => {
 
     try {
 
-      await axios.post(
-        "http://localhost:8080/api/assignments/create",
+      await api.post(
+        "/api/assignments/create",
         formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data"
-          }
-        }
       );
 
       alert("Assignment Created!");

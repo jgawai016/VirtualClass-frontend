@@ -3,9 +3,9 @@ import { Outlet, useNavigate } from "react-router-dom";
 import StudentSidebar from "./StudentSidebar";
 import AutoLogout from "../Functions/AutoLogout";
 import "../../style/StudentDashboard.css";
-import axios from "axios";
+import api from "../Home/API"; // <- use centralized API
 import useLoginTimer from "../Home/useLoginTimer";
-import { FaSignOutAlt, FaUserGraduate } from "react-icons/fa";
+import { FaSignOutAlt } from "react-icons/fa";
 
 const StudentDashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -29,9 +29,10 @@ const StudentDashboard = () => {
       return;
     }
 
-    axios
-      .get(`http://localhost:8080/api/personalinfo/getInfoByUserId/${userId}`, {
-        headers: { Authorization: `Bearer ${token}` }
+    // Use API instance with headers
+    api
+      .get(`/api/personalinfo/getInfoByUserId/${userId}`, {
+        headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
         setStudent(res.data);
@@ -42,9 +43,8 @@ const StudentDashboard = () => {
           fullName: res.data.fullName,
           email: res.data.email,
           contact: res.data.contact,
-          course: res.data.course
+          course: res.data.course,
         };
-
         localStorage.setItem("user", JSON.stringify(userData));
       })
       .catch((err) => {
@@ -75,10 +75,8 @@ const StudentDashboard = () => {
         <AutoLogout />
 
         {/* Header */}
-      <div className="dashboard-header">
-
+        <div className="dashboard-header">
           <div className="header-left">
-
             <div className="student-avatar">
               {student?.fullName?.charAt(0) || "S"}
             </div>
@@ -87,21 +85,14 @@ const StudentDashboard = () => {
               <h2>Welcome, {student?.fullName || "Student"}</h2>
               <p>Glad to see you back 👋</p>
             </div>
-
           </div>
 
           <div className="header-right">
-
-            <div className="session-timer">
-              ⏱ {loginDuration}
-            </div>
-
+            <div className="session-timer">⏱ {loginDuration}</div>
             <button className="logout-btn" onClick={handleLogout}>
               <FaSignOutAlt /> Logout
             </button>
-
           </div>
-
         </div>
 
         {/* Student Info Card */}
